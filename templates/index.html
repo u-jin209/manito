@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<title>마니또 AI 추천</title>
+
+<style>
+
+body{
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background:#f4f6fb;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+
+.container{
+  background:white;
+  width:420px;
+  padding:40px;
+  border-radius:16px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.1);
+}
+
+h1{
+  text-align:center;
+  margin-bottom:30px;
+}
+
+label{
+  font-weight:600;
+}
+
+input{
+  width:100%;
+  padding:10px;
+  margin-top:5px;
+  border-radius:8px;
+  border:1px solid #ddd;
+}
+
+button{
+  width:100%;
+  padding:12px;
+  margin-top:20px;
+  border:none;
+  border-radius:10px;
+  background:#4f7cff;
+  color:white;
+  font-size:16px;
+  font-weight:600;
+  cursor:pointer;
+}
+
+button:hover{
+  background:#3b66e0;
+}
+
+.result{
+  background:#f7f9ff;
+  border-radius:10px;
+  padding:15px;
+  margin-top:10px;
+  white-space:pre-wrap;
+}
+
+.loading{
+  text-align:center;
+  margin-top:15px;
+  color:#666;
+}
+
+/* 스피너 */
+
+.spinner {
+  border:6px solid #f3f3f3;
+  border-top:6px solid #4f7cff;
+  border-radius:50%;
+  width:40px;
+  height:40px;
+  animation:spin 1s linear infinite;
+  margin:20px auto;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🎁 마니또 AI 추천</h1>
+
+<label>예산 (원)</label>
+<input id="budget" type="number" value="30000" />
+
+<br><br>
+
+<label>관계</label>
+<input id="relation" type="text" value="회사동료" />
+
+<button id="btn" onclick="recommend()">추천 받기</button>
+
+<p id="loading" class="loading" style="display:none;">
+🤖 마니또가 선물을 고민 중이에요...
+</p>
+
+<div id="spinner" class="spinner" style="display:none;"></div>
+
+<h3>🎁 선물 추천</h3>
+<div id="gift" class="result"></div>
+
+<h3>🕵️ 미션 추천</h3>
+<div id="mission" class="result"></div>
+
+</div>
+
+<script>
+
+async function recommend() {
+
+  const budget = document.getElementById("budget").value;
+  const relation = document.getElementById("relation").value;
+
+  const btn = document.getElementById("btn");
+  const loading = document.getElementById("loading");
+  const spinner = document.getElementById("spinner");
+
+  btn.disabled = true;
+  btn.innerText = "AI 생각중...";
+  loading.style.display = "block";
+  spinner.style.display = "block";
+
+  try {
+
+    const res = await fetch(`/ai/recommend?budget=${budget}&relation=${relation}`);
+    const data = await res.json();
+
+    document.getElementById("gift").innerText = data.gift;
+    document.getElementById("mission").innerText = data.mission;
+
+  } finally {
+
+    btn.disabled = false;
+    btn.innerText = "추천 받기";
+    loading.style.display = "none";
+    spinner.style.display = "none";
+
+  }
+
+}
+
+</script>
+
+</body>
+</html>
